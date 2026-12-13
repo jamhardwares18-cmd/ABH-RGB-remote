@@ -20,7 +20,7 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Generate Project, Icon & Persistent Signing Key
+      - name: Create Gradle Files & Manifest
         run: |
           mkdir -p app/src/main/java/com/btremote/app
           mkdir -p app/src/main/assets
@@ -81,8 +81,8 @@ jobs:
                   applicationId "com.btremote.app"
                   minSdk 23
                   targetSdk 34
-                  versionCode ${{ github.run_number }}
-                  versionName "1.0.${{ github.run_number }}"
+                  versionCode __RUN_NUM__
+                  versionName "1.0.__RUN_NUM__"
               }
 
               buildTypes {
@@ -125,6 +125,8 @@ jobs:
           </manifest>
           EOF
 
+      - name: Generate Keystore & RGB Remote App Icon
+        run: |
           cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="108dp"
@@ -201,7 +203,6 @@ jobs:
           python3 - << 'PYEOF'
           import os, math, random, struct, subprocess, zlib, base64
 
-          # 1. Deterministic Persistent Signing Keystore (so updates never require uninstall)
           rng = random.Random(20261213)
           SMALL_PRIMES = [3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]
 
@@ -306,7 +307,6 @@ jobs:
               "-name", "abhkey"
           ], check=True)
 
-          # 2. Generate RGB Remote PNG Icons
           def write_png(path, w, h, buf):
               def chunk(tag, data):
                   return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
@@ -381,6 +381,8 @@ jobs:
               write_png(f"{out_dir}/ic_launcher_round.png", sz, sz, render_icon(sz, True))
           PYEOF
 
+      - name: Create Java & Remote UI Files
+        run: |
           cat << 'EOF' > app/src/main/java/com/btremote/app/MainActivity.java
           package com.btremote.app;
 
@@ -1127,7 +1129,11 @@ jobs:
           EOF
 
       - name: Build Signed APK
-        run: gradle assembleDebug
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          sed -i "s/__RUN_NUM__/$RUN_NUM/g" app/build.gradle
+          gradle assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
