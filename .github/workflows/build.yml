@@ -1,4 +1,4 @@
-name: Build IR Light & Speaker Finder APK
+name: Build IR Light & Speaker Remote APK
 
 on:
   push:
@@ -20,10 +20,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Generate Complete Android IR + Finder Project
+      - name: Generate Project & RGB Remote App Icon
         run: |
           mkdir -p app/src/main/java/com/btremote/app
           mkdir -p app/src/main/assets
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -69,7 +71,7 @@ jobs:
                   minSdk 23
                   targetSdk 34
                   versionCode 1
-                  versionName "1.1"
+                  versionName "1.2"
               }
 
               buildTypes {
@@ -91,6 +93,8 @@ jobs:
               <uses-feature android:name="android.hardware.ConsumerIrManager" android:required="false" />
 
               <application
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
                   android:label="IR Light &amp; Speaker"
                   android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
                   <activity
@@ -105,6 +109,167 @@ jobs:
               </application>
           </manifest>
           EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#14181F"
+                  android:pathData="M0,0h108v108h-108z" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_foreground.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+
+              <!-- IR Signal Waves -->
+              <path
+                  android:strokeColor="#38BDF8"
+                  android:strokeWidth="2.4"
+                  android:strokeLineCap="round"
+                  android:pathData="M43,25 A15,15 0 0,1 65,25" />
+              <path
+                  android:strokeColor="#38BDF8"
+                  android:strokeWidth="2.4"
+                  android:strokeLineCap="round"
+                  android:pathData="M47.5,28.5 A9,9 0 0,1 60.5,28.5" />
+
+              <!-- Remote Outer Border -->
+              <path
+                  android:fillColor="#475569"
+                  android:pathData="M40,32 L68,32 A7,7 0 0,1 75,39 L75,77 A7,7 0 0,1 68,84 L40,84 A7,7 0 0,1 33,77 L33,39 A7,7 0 0,1 40,32 Z" />
+
+              <!-- Remote Dark Body -->
+              <path
+                  android:fillColor="#1F242D"
+                  android:pathData="M40,33.5 L68,33.5 A5.5,5.5 0 0,1 73.5,39 L73.5,77 A5.5,5.5 0 0,1 68,82.5 L40,82.5 A5.5,5.5 0 0,1 34.5,77 L34.5,39 A5.5,5.5 0 0,1 40,33.5 Z" />
+
+              <!-- Row 1: White, Dark, Power Red -->
+              <path android:fillColor="#F8FAFC" android:pathData="M43,38.3 A3.7,3.7 0 1,0 43,45.7 A3.7,3.7 0 1,0 43,38.3 Z" />
+              <path android:fillColor="#475569" android:pathData="M54,38.3 A3.7,3.7 0 1,0 54,45.7 A3.7,3.7 0 1,0 54,38.3 Z" />
+              <path android:fillColor="#EF4444" android:pathData="M65,38.3 A3.7,3.7 0 1,0 65,45.7 A3.7,3.7 0 1,0 65,38.3 Z" />
+
+              <!-- Row 2: R, G, B -->
+              <path android:fillColor="#EF4444" android:pathData="M43,47.3 A3.7,3.7 0 1,0 43,54.7 A3.7,3.7 0 1,0 43,47.3 Z" />
+              <path android:fillColor="#22C55E" android:pathData="M54,47.3 A3.7,3.7 0 1,0 54,54.7 A3.7,3.7 0 1,0 54,47.3 Z" />
+              <path android:fillColor="#3B82F6" android:pathData="M65,47.3 A3.7,3.7 0 1,0 65,54.7 A3.7,3.7 0 1,0 65,47.3 Z" />
+
+              <!-- Row 3: Amber, Cyan, Purple -->
+              <path android:fillColor="#F59E0B" android:pathData="M43,56.3 A3.7,3.7 0 1,0 43,63.7 A3.7,3.7 0 1,0 43,56.3 Z" />
+              <path android:fillColor="#14B8A6" android:pathData="M54,56.3 A3.7,3.7 0 1,0 54,63.7 A3.7,3.7 0 1,0 54,56.3 Z" />
+              <path android:fillColor="#A855F7" android:pathData="M65,56.3 A3.7,3.7 0 1,0 65,63.7 A3.7,3.7 0 1,0 65,56.3 Z" />
+
+              <!-- Bottom Volume Bar Pill -->
+              <path
+                  android:fillColor="#2563EB"
+                  android:pathData="M42,69 L66,69 A3,3 0 0,1 69,72 L69,72 A3,3 0 0,1 66,75 L42,75 A3,3 0 0,1 39,72 L39,72 A3,3 0 0,1 42,69 Z" />
+              <path
+                  android:fillColor="#E0F2FE"
+                  android:pathData="M44,71 L58,71 A1,1 0 0,1 59,72 A1,1 0 0,1 58,73 L44,73 A1,1 0 0,1 43,72 A1,1 0 0,1 44,71 Z" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+
+          python3 - << 'PYEOF'
+          import os, math, struct, zlib
+
+          def write_png(path, w, h, buf):
+              def chunk(tag, data):
+                  return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+              raw = bytearray()
+              stride = w * 4
+              for y in range(h):
+                  raw.append(0)
+                  raw.extend(buf[y*stride:(y+1)*stride])
+              png = bytearray(b'\x89PNG\r\n\x1a\n')
+              png.extend(chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)))
+              png.extend(chunk(b'IDAT', zlib.compress(bytes(raw), 9)))
+              png.extend(chunk(b'IEND', b''))
+              with open(path, 'wb') as f:
+                  f.write(png)
+
+          def in_round_rect(x, y, x0, y0, x1, y1, r):
+              if x < x0 or x > x1 or y < y0 or y > y1:
+                  return False
+              cx = max(x0 + r, min(x, x1 - r))
+              cy = max(y0 + r, min(y, y1 - r))
+              return (x - cx)**2 + (y - cy)**2 <= r**2
+
+          def render_icon(size, is_round):
+              buf = bytearray(size * size * 4)
+              buttons = [
+                  (41, 36, 4.5, (248, 250, 252)), (54, 36, 4.5, (71, 85, 105)),  (67, 36, 4.5, (239, 68, 68)),
+                  (41, 47, 4.5, (239, 68, 68)),   (54, 47, 4.5, (34, 197, 94)),  (67, 47, 4.5, (59, 130, 246)),
+                  (41, 58, 4.5, (245, 158, 11)),  (54, 58, 4.5, (20, 184, 166)), (67, 58, 4.5, (168, 85, 247)),
+              ]
+              for py in range(size):
+                  for px in range(size):
+                      nx = (px + 0.5) / size * 108.0
+                      ny = (py + 0.5) / size * 108.0
+                      r, g, b, a = 0, 0, 0, 0
+
+                      if is_round:
+                          if (nx - 54)**2 + (ny - 54)**2 <= 50**2:
+                              r, g, b, a = 20, 24, 31, 255
+                      else:
+                          if in_round_rect(nx, ny, 4, 4, 104, 104, 22):
+                              r, g, b, a = 20, 24, 31, 255
+
+                      if a > 0:
+                          # IR Waves
+                          d_wave = math.hypot(nx - 54, ny - 26)
+                          if ny < 22 and ((11 <= d_wave <= 14.5) or (6 <= d_wave <= 8.8)):
+                              if abs(nx - 54) < (20 if d_wave > 10 else 12):
+                                  r, g, b = 56, 189, 248
+
+                          # Remote Body
+                          if in_round_rect(nx, ny, 29, 24, 79, 89, 9):
+                              r, g, b = 71, 85, 105
+                          if in_round_rect(nx, ny, 31, 26, 77, 87, 7.5):
+                              r, g, b = 31, 36, 45
+
+                          # RGB Buttons
+                          for bx, by, br, col in buttons:
+                              if (nx - bx)**2 + (ny - by)**2 <= br**2:
+                                  r, g, b = col
+
+                          # Volume Pill
+                          if in_round_rect(nx, ny, 36, 71, 72, 79, 4):
+                              r, g, b = 37, 99, 235
+                          if in_round_rect(nx, ny, 41, 73.5, 60, 76.5, 1.5):
+                              r, g, b = 224, 242, 254
+
+                      idx = (py * size + px) * 4
+                      buf[idx:idx+4] = bytes((r, g, b, a))
+              return buf
+
+          densities = [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]
+          for folder, sz in densities:
+              out_dir = f"app/src/main/res/mipmap-{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              write_png(f"{out_dir}/ic_launcher.png", sz, sz, render_icon(sz, False))
+              write_png(f"{out_dir}/ic_launcher_round.png", sz, sz, render_icon(sz, True))
+          PYEOF
 
           cat << 'EOF' > app/src/main/java/com/btremote/app/MainActivity.java
           package com.btremote.app;
@@ -394,7 +559,6 @@ jobs:
               .c-vol { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
               .c-mute { background: linear-gradient(145deg, #f59e0b, #b45309); }
 
-              /* Modal */
               .modal-overlay {
                 position: fixed;
                 inset: 0;
@@ -599,7 +763,6 @@ jobs:
               </div>
             </div>
 
-            <!-- Settings & IR Volume Finder Modal -->
             <div class="modal-overlay" id="settingsModal">
               <div class="modal">
                 <h3>Light &amp; Speaker Settings</h3>
@@ -712,14 +875,12 @@ jobs:
                 if (navigator.vibrate) navigator.vibrate(25);
                 let msg = "Speaker: " + label;
 
-                // 1. Send Bulb's saved IR code if found
                 if (speakerIrMap[key] && window.AndroidRemote) {
                   window.AndroidRemote.sendIrNec(speakerIrMap[key].addr, speakerIrMap[key].cmd);
                   blinkIR();
                   msg += " (IR 0x" + hex2(speakerIrMap[key].cmd) + ")";
                 }
 
-                // 2. Also adjust Phone Bluetooth audio if enabled
                 if (document.getElementById('usePhoneBtAudio').checked && window.AndroidRemote) {
                   window.AndroidRemote.controlSpeaker(key);
                 }
@@ -775,7 +936,6 @@ jobs:
                 }
               }
 
-              // Finder functions
               function stepCmd(delta) {
                 testCmd = (testCmd + delta + 256) % 256;
                 document.getElementById('testCmdLabel').textContent = "Cmd: 0x" + hex2(testCmd);
@@ -862,5 +1022,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IR-Light-Speaker-Finder-APK
+          name: IR-Light-Speaker-Remote-APK
           path: app/build/outputs/apk/debug/app-debug.apk
